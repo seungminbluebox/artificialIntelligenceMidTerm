@@ -1,0 +1,46 @@
+\begin{figure}[t!]
+  \centering
+  \includegraphics[width=0.95\linewidth]{figs/fig-concept_art.pdf}
+  \caption{
+  Overview of Disrupt to Defend (D2D). D2D leverages semantic instability to reliably scale counterattacks to a high-intensity regime.
+  Averaged over 20 datasets under a strong PGD-100 attack, D2D achieves substantially higher adversarial robustness and embedding recovery than prior state-of-the-art methods, \eg, TTC~\cite{xing2025clip} and DOC~\cite{jiang2025diversifying}.
+  }
+  % \vspace{-3mm}
+\label{fig:concept-art}
+\end{figure}
+
+Vision-language models (VLMs) have become a cornerstone of modern visual recognition, enabling zero-shot transfer by aligning images and texts in a shared representation space~\cite{jia2021scaling,liu2023visual}.
+Among these, CLIP~\cite{radford2021learning} stands out for its strong zero-shot generalization, achieved through large-scale image-text contrastive learning.
+As CLIP-style models are increasingly deployed in safety-critical settings, ensuring reliable predictions is critical.
+However, such reliability is challenged by adversarial attacks~\cite{szegedy2013intriguing,goodfellow2014explaining,madry2017towards}, where small and often imperceptible perturbations can significantly distort CLIP image embeddings and induce incorrect predictions.
+
+A standard approach to improving adversarial robustness is adversarial training~\cite{bai2021recent,rice2020overfitting,zhang2019theoretically,wu2020adversarial}, which incorporates adversarially perturbed samples during training.
+However, adversarial training is computationally expensive due to the iterative generation of adversarial examples during training and often compromises CLIP's zero-shot flexibility.
+These limitations have motivated inference-time defenses for VLMs that aim to enhance robustness without labeled data or retraining.
+Among inference-time approaches, counterattack methods~\cite{xing2025clip,jiang2025diversifying} have emerged as a promising direction, applying gradient-based perturbations to inputs to steer corrupted CLIP embeddings toward more reliable regions.
+Nevertheless, under strong attacks, CLIP embeddings can be pushed into heavily corrupted regions, where conventional mild counterattacks are often insufficient for effective embedding recovery.
+This underscores the necessity of operating in a \emph{high-intensity} regime (\ie, a large counterattack perturbation budget).
+
+However, for existing counterattack methods, naively scaling up the counterattack budget is inherently limited for two reasons:
+(i) they fail to reliably decouple clean and adversarial inputs, and
+(ii) they often miscalibrate the counterattack strength relative to the severity of adversarial corruption.
+As a result, large-budget counterattacks can severely over-distort clean inputs, while insufficient or excessive correction on adversarial inputs leads to misguided refinement.
+This prevents counterattack methods from reliably operating in the high-intensity regime, yielding suboptimal clean and adversarial accuracy when the counterattack budget is large.
+
+
+To address these limitations, we propose \textbf{Disrupt to Defend (D2D)}, an inference-time defense framework for CLIP that reliably scales counterattacks into a high-intensity regime while preserving clean accuracy.
+D2D introduces a \emph{semantic instability} score to quantify adversarial corruption, defined as the aggregated embedding dissimilarity between an input image and its stochastically transformed variants.
+This score reveals a clear separation between clean and adversarial inputs: clean inputs exhibit stable CLIP embeddings under such transformations, yielding low semantic instability scores, whereas adversarial inputs show substantially higher semantic instability scores.
+Leveraging this score, D2D employs an instability-guided gating mechanism that (i) \emph{decouples} clean and adversarial inputs and (ii) \emph{calibrates} the counterattack strength to the severity of corruption.
+As a result, D2D selectively applies the high-intensity counterattack to unstable inputs, effectively refining corrupted embeddings while leaving clean inputs intact.
+
+D2D achieves state-of-the-art performance across 20 datasets under diverse attack settings. We attribute this superiority to our high-intensity counterattack, which effectively recovers embeddings from heavily corrupted regions where conventional mild counterattacks fail. However, standard evaluation metrics cannot explicitly verify this recovery effect. To rigorously validate this effect and compare embedding-level recovery performance across counterattack methods, we propose a new evaluation metric, \textbf{Embedding Recovery Ratio (EmbRR)}. This evaluation metric quantifies how effectively the refined embedding returns toward the clean state relative to the corruption.
+Using EmbRR, we demonstrate that D2D achieves substantially stronger embedding recovery than existing methods.
+
+In summary, our contributions are fourfold:
+\begin{itemize}
+    \item We propose \textbf{Disrupt to Defend (D2D)}, an inference-time defense framework for CLIP that reliably scales counterattacks into a \emph{high-intensity} regime.
+    \item We introduce a \emph{semantic instability} score and an instability-guided gating mechanism that \emph{decouples} clean and adversarial inputs and \emph{calibrates} counterattack strength to the severity of adversarial corruption, enabling selective and effective embedding refinement.
+    \item We demonstrate that D2D outperforms existing inference-time methods, achieving state-of-the-art adversarial robustness while preserving clean accuracy across 20 datasets under diverse attack settings.
+    \item Beyond robustness evaluation, we propose \textbf{Embedding Recovery Ratio (EmbRR)}  to quantify embedding recovery and show that D2D achieves more effective embedding recovery than prior counterattack methods.
+\end{itemize}
